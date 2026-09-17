@@ -1,0 +1,6 @@
+element_type,area_m2,maximum_pond_size_m2,pond_after_preprocessing
+freshwater,4999,5000,True
+freshwater,5000,5000,True
+freshwater,5001,5000,False
+freshwater,100,0,False
+pond,10000,0,True

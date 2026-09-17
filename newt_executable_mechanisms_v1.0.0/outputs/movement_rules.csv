@@ -1,0 +1,4 @@
+random_draw,maximum_steps,sampled_steps,small_road_death_probability,large_road_death_probability
+0.0,20,0,0.05,0.1
+0.5,20,10,0.05,0.1
+0.999,20,20,0.05,0.1

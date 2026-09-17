@@ -1,0 +1,4 @@
+scenario,outcome,day,size_mm
+default,metamorphosis,84,42.300000000000026
+slow_growth,death,84,34.599999999999945
+lower_upper_threshold,metamorphosis,80,40.33333333333336

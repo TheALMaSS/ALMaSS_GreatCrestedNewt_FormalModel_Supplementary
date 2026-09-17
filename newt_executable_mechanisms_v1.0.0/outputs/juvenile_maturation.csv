@@ -1,0 +1,4 @@
+scenario,outcome,calendar_day,active_days,length_mm
+all_active,mature,458,458,63.904765999999114
+100_cold_then_active,mature,558,458,63.904765999999114
+alternating,mature,915,458,63.904765999999114

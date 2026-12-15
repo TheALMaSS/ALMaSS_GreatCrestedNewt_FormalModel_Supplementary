@@ -15,7 +15,8 @@ selection; and freshwater-to-pond conversion.
 each pair assigned to a randomly selected pond. This convention is documented
 but is not treated as a dynamic biological mechanism.
 
-The manuscript is the scientific specification. `traceability.csv` maps each
+The manuscript is the scientific specification. `supplementary_parameters.csv` is Supplementary Table S1 of the manuscript;
+`traceability.csv` maps each
 demonstration to the manuscript and C++; `decision_log.md` records the
 reconciliation decisions. Fixed examples are stored in `outputs/`.
 

@@ -20,7 +20,8 @@ from .movement import (
     toroidal_squared_distance,
     wrapped_displacement,
 )
-from .pesticide import PesticideUpdate, effect_occurs, juvenile_update, total_exposure, update_burden
+from .pesticide import (PesticideUpdate, aquatic_update, effect_occurs, terrestrial_update,
+                        total_exposure, update_burden)
 from .pond_generation import becomes_pond
 from .reproduction import (
     BreedingDayResult,
@@ -58,7 +59,8 @@ __all__ = [
     "initial_free_living_mortality",
     "is_active",
     "is_breeding_season",
-    "juvenile_update",
+    "terrestrial_update",
+    "aquatic_update",
     "larval_food_demand",
     "nearest_pond",
     "renew_pond_food",

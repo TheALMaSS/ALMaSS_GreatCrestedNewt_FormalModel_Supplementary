@@ -7,7 +7,8 @@ from newt_mechanisms.larval_food import consume_food, larval_food_demand, renew_
 from newt_mechanisms.larval_development import LarvalParameters, simulate_larval_development
 from newt_mechanisms.mortality import exceeds_free_living_lifespan, stage_survival, weather_mortality
 from newt_mechanisms.movement import inclusive_step_count, nearest_pond, road_death_probability
-from newt_mechanisms.pesticide import effect_occurs, juvenile_update, total_exposure, update_burden
+from newt_mechanisms.pesticide import (aquatic_update, effect_occurs, terrestrial_update,
+                                       total_exposure, update_burden)
 from newt_mechanisms.pond_generation import becomes_pond
 from newt_mechanisms.reproduction import ReproductiveState, annual_reset, breeding_day, breeding_entry_allowed
 from newt_mechanisms.seasonal_activity import adult_activity, is_breeding_season
@@ -197,20 +198,55 @@ class PesticideTests(unittest.TestCase):
         self.assertTrue(effect_occurs(1.01, 1.0, 0.5, 0.9))
 
     def test_no_new_terrestrial_dose_in_pond(self):
-        result = juvenile_update(
+        result = terrestrial_update(
             2.0, 0.5, [10.0], in_pond=True, oversprayed=False,
             environmental_threshold=99.0, overspray_threshold=99.0,
             environmental_survival=1.0, overspray_survival=1.0, draw=0.5,
         )
         self.assertAlmostEqual(result.burden, 1.0)
 
-    def test_overspray_pathway_takes_precedence(self):
-        result = juvenile_update(
+    def test_overspray_pathway_is_used_on_an_overspray_day(self):
+        result = terrestrial_update(
             0.0, 0.0, [2.0], in_pond=False, oversprayed=True,
             environmental_threshold=10.0, overspray_threshold=1.0,
             environmental_survival=1.0, overspray_survival=0.0, draw=0.5,
         )
         self.assertEqual(result.pathway, "overspray")
+        self.assertTrue(result.effect)
+
+    def test_environmental_pathway_is_used_when_not_oversprayed(self):
+        result = terrestrial_update(
+            0.0, 0.0, [2.0], in_pond=False, oversprayed=False,
+            environmental_threshold=1.0, overspray_threshold=10.0,
+            environmental_survival=0.0, overspray_survival=1.0, draw=0.5,
+        )
+        self.assertEqual(result.pathway, "environmental")
+        self.assertTrue(result.effect)
+
+    def test_adults_use_the_same_two_pathways_as_juveniles(self):
+        kwargs = dict(
+            in_pond=False, environmental_threshold=10.0, overspray_threshold=1.0,
+            environmental_survival=1.0, overspray_survival=0.0, draw=0.5,
+        )
+        juvenile = terrestrial_update(0.0, 0.0, [2.0], oversprayed=True, **kwargs)
+        adult = terrestrial_update(0.0, 0.0, [2.0], oversprayed=True, **kwargs)
+        self.assertEqual(juvenile, adult)
+
+    def test_overspray_is_not_tested_in_a_pond(self):
+        result = terrestrial_update(
+            2.0, 1.0, [10.0], in_pond=True, oversprayed=True,
+            environmental_threshold=1.0, overspray_threshold=1.0,
+            environmental_survival=1.0, overspray_survival=0.0, draw=0.5,
+        )
+        self.assertEqual(result.pathway, "environmental")
+        self.assertAlmostEqual(result.burden, 2.0)
+        self.assertFalse(result.effect)
+
+    def test_aquatic_stages_have_only_the_pond_pathway(self):
+        result = aquatic_update(
+            0.0, 0.0, 2.0, threshold=1.0, survival_probability=0.0, draw=0.5,
+        )
+        self.assertEqual(result.pathway, "pond")
         self.assertTrue(result.effect)
 
 

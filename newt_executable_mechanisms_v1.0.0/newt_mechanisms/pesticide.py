@@ -32,7 +32,7 @@ def effect_occurs(burden: float, threshold: float, survival_probability: float, 
     return burden > threshold and draw > survival_probability
 
 
-def juvenile_update(
+def terrestrial_update(
     previous: float,
     retention: float,
     exposure_slots: Iterable[float],
@@ -45,9 +45,36 @@ def juvenile_update(
     overspray_survival: float,
     draw: float,
 ) -> PesticideUpdate:
+    """Daily pesticide update for a terrestrial stage (juvenile or adult).
+
+    The two effect pathways are mutually exclusive. Overspray is tested only when the
+    landscape reports overspray at the individual's location and the individual is on
+    land; on every other day the environmental-concentration pathway is tested. A newt
+    in a pond receives no new terrestrial dose, so it cannot be oversprayed, but its
+    retained burden is still eliminated and can still cause an effect.
+    """
     exposure = [] if in_pond else exposure_slots
     burden = update_burden(previous, retention, exposure)
-    pathway = "overspray" if oversprayed else "environmental"
-    threshold = overspray_threshold if oversprayed else environmental_threshold
-    survival = overspray_survival if oversprayed else environmental_survival
+    overspray_pathway = oversprayed and not in_pond
+    pathway = "overspray" if overspray_pathway else "environmental"
+    threshold = overspray_threshold if overspray_pathway else environmental_threshold
+    survival = overspray_survival if overspray_pathway else environmental_survival
     return PesticideUpdate(burden, effect_occurs(burden, threshold, survival, draw), pathway)
+
+
+def aquatic_update(
+    previous: float,
+    retention: float,
+    pond_exposure: float,
+    *,
+    threshold: float,
+    survival_probability: float,
+    draw: float,
+) -> PesticideUpdate:
+    """Daily pesticide update for an egg or larva.
+
+    Eggs and larvae are in water and cannot be oversprayed, so only the pond pathway
+    exists for them.
+    """
+    burden = update_burden(previous, retention, [pond_exposure])
+    return PesticideUpdate(burden, effect_occurs(burden, threshold, survival_probability, draw), "pond")

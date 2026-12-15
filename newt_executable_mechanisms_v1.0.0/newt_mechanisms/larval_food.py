@@ -9,7 +9,11 @@ def larval_food_demand(length_mm: float, coefficient: float = 0.01) -> float:
 
 
 def consume_food(available: float, demand: float) -> tuple[bool, float]:
-    """Apply the inclusive food boundary used by SubtractPondLarvalFood."""
+    """Apply the inclusive food boundary used by Pond::SubtractLarvalFood.
+
+    Food is removed only when the pool covers the demand, so a larva that fails to feed
+    does not deplete food for larvae processed after it on the same day.
+    """
     if available < 0 or demand < 0:
         raise ValueError("available food and demand cannot be negative")
     if available >= demand:

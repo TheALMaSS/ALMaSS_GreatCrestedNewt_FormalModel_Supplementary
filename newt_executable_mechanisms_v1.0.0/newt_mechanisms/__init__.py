@@ -20,8 +20,8 @@ from .movement import (
     toroidal_squared_distance,
     wrapped_displacement,
 )
-from .pesticide import (PesticideUpdate, aquatic_update, effect_occurs, terrestrial_update,
-                        total_exposure, update_burden)
+from .pesticide import (PesticideUpdate, add_slots, aquatic_update, contact_uptake, decay,
+                        effect_occurs, overspray_uptake, terrestrial_update, total_exposure)
 from .pond_generation import becomes_pond
 from .reproduction import (
     BreedingDayResult,
@@ -70,8 +70,11 @@ __all__ = [
     "simulate_larval_development",
     "stage_survival",
     "total_exposure",
+    "add_slots",
+    "contact_uptake",
+    "decay",
+    "overspray_uptake",
     "toroidal_squared_distance",
-    "update_burden",
     "weather_mortality",
     "wrapped_displacement",
 ]

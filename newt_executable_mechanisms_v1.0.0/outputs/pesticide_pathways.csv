@@ -1,8 +1,8 @@
-scenario,stage,in_pond,overspray_reported,pathway,updated_burden,effect
-juvenile_oversprayed_on_land,juvenile,False,True,overspray,2.5,True
-juvenile_not_oversprayed,juvenile,False,False,environmental,2.5,False
-adult_oversprayed_on_land,adult,False,True,overspray,2.5,True
-adult_not_oversprayed,adult,False,False,environmental,2.5,False
-adult_in_pond_overspray_reported,adult,True,True,environmental,0.5,False
-egg_or_larva_below_threshold,egg_or_larva,True,False,pond,0.5,False
+scenario,stage,in_pond,application_reported,routes,updated_burden,effect
+juvenile_oversprayed_on_land,juvenile,False,True,contact|overspray,0.65,True
+juvenile_no_application,juvenile,False,False,contact,0.55,True
+adult_oversprayed_on_land,adult,False,True,contact|overspray,0.65,True
+adult_no_application,adult,False,False,contact,0.55,True
+adult_in_pond_application_reported,adult,True,True,none,0.5,False
+egg_or_larva_below_threshold,egg_or_larva,True,False,pond,0.2,False
 egg_or_larva_above_threshold,egg_or_larva,True,False,pond,2.0,True

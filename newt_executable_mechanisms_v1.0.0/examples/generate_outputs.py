@@ -14,8 +14,8 @@ from newt_mechanisms.larval_food import consume_food, larval_food_demand, renew_
 from newt_mechanisms.larval_development import LarvalParameters, simulate_larval_development
 from newt_mechanisms.mortality import stage_survival, weather_mortality
 from newt_mechanisms.movement import inclusive_step_count, nearest_pond, road_death_probability, toroidal_squared_distance
-from newt_mechanisms.pesticide import (aquatic_update, effect_occurs, terrestrial_update,
-                                       total_exposure, update_burden)
+from newt_mechanisms.pesticide import (aquatic_update, contact_uptake, decay, effect_occurs,
+                                       overspray_uptake, terrestrial_update, total_exposure)
 from newt_mechanisms.pond_generation import becomes_pond
 from newt_mechanisms.reproduction import ReproductiveState, annual_reset, breeding_day
 from newt_mechanisms.seasonal_activity import adult_activity, is_breeding_season
@@ -193,44 +193,69 @@ def main() -> None:
                "juvenile_daily_mortality"], weather_rows)
 
     pesticide_rows = []
-    for label, old, retention, slots, threshold, survival, draw in (
-        ("aggregate_slots", 2.0, 0.25, [0.1, 0.2, 0.3], 0.9, 0.5, 0.9),
-        ("threshold_equality", 0.0, 0.0, [1.0], 1.0, 0.0, 1.0),
-        ("above_threshold_survives", 0.0, 0.0, [1.1], 1.0, 1.0, 0.5),
+    for label, previous, retention, surface, applied, draw in (
+        ("zero_defaults_no_uptake", [1.0], 0.5, [5.0], [5.0], 0.5),
+        ("contact_only", [1.0], 0.5, [5.0], [0.0], 0.5),
+        ("overspray_only", [1.0], 0.5, [0.0], [5.0], 0.0),
+        ("both_routes", [1.0], 0.5, [5.0], [5.0], 0.0),
     ):
-        burden = update_burden(old, retention, slots)
-        pesticide_rows.append({"scenario": label, "previous_burden": old, "retention": retention,
-                               "slot_total": total_exposure(slots), "updated_burden": burden,
-                               "threshold": threshold, "survival_probability": survival,
-                               "draw": draw, "effect": effect_occurs(burden, threshold, survival, draw)})
+        zero = label == "zero_defaults_no_uptake"
+        surface_area = 0.0 if zero else 0.1
+        absorption = 0.0 if zero else 0.5
+        chance = 0.0 if zero else 1.0
+        result = terrestrial_update(
+            previous, retention, in_pond=False,
+            surface_residue_slots=surface, applied_today_slots=applied,
+            contact_body_surface=surface_area, contact_absorption_rate=absorption,
+            overspray_body_surface=surface_area, overspray_chance=chance,
+            overspray_absorption_rate=absorption,
+            threshold=0.6, survival_probability=0.0,
+            overspray_draw=draw, effect_draw=0.9,
+        )
+        pesticide_rows.append({"scenario": label, "previous_burden": sum(previous),
+                               "retention": retention,
+                               "surface_residue_total": total_exposure(surface),
+                               "applied_today_total": total_exposure(applied),
+                               "body_surface": surface_area, "absorption_rate": absorption,
+                               "overspray_chance": chance,
+                               "routes": "|".join(result.routes) or "none",
+                               "updated_burden": round(result.burden, 6),
+                               "threshold": 0.6, "effect": result.effect})
     write_csv(OUTPUT_DIR / "pesticide_body_burden.csv",
-              ["scenario", "previous_burden", "retention", "slot_total", "updated_burden",
-               "threshold", "survival_probability", "draw", "effect"], pesticide_rows)
+              ["scenario", "previous_burden", "retention", "surface_residue_total",
+               "applied_today_total", "body_surface", "absorption_rate", "overspray_chance",
+               "routes", "updated_burden", "threshold", "effect"], pesticide_rows)
 
     pathway_rows = []
-    for label, stage, in_pond, oversprayed in (
-        ("juvenile_oversprayed_on_land", "juvenile", False, True),
-        ("juvenile_not_oversprayed", "juvenile", False, False),
-        ("adult_oversprayed_on_land", "adult", False, True),
-        ("adult_not_oversprayed", "adult", False, False),
-        ("adult_in_pond_overspray_reported", "adult", True, True),
+    for label, stage, in_pond, applied in (
+        ("juvenile_oversprayed_on_land", "juvenile", False, [2.0]),
+        ("juvenile_no_application", "juvenile", False, [0.0]),
+        ("adult_oversprayed_on_land", "adult", False, [2.0]),
+        ("adult_no_application", "adult", False, [0.0]),
+        ("adult_in_pond_application_reported", "adult", True, [2.0]),
     ):
         result = terrestrial_update(
-            1.0, 0.5, [2.0], in_pond=in_pond, oversprayed=oversprayed,
-            environmental_threshold=5.0, overspray_threshold=1.5,
-            environmental_survival=1.0, overspray_survival=0.0, draw=0.5,
+            [1.0], 0.5, in_pond=in_pond,
+            surface_residue_slots=[1.0], applied_today_slots=applied,
+            contact_body_surface=0.1, contact_absorption_rate=0.5,
+            overspray_body_surface=0.1, overspray_chance=1.0, overspray_absorption_rate=0.5,
+            threshold=0.5, survival_probability=0.0,
+            overspray_draw=0.0, effect_draw=0.9,
         )
         pathway_rows.append({"scenario": label, "stage": stage, "in_pond": in_pond,
-                             "overspray_reported": oversprayed, "pathway": result.pathway,
-                             "updated_burden": result.burden, "effect": result.effect})
-    for label, pond_exposure in (("egg_or_larva_below_threshold", 0.5), ("egg_or_larva_above_threshold", 2.0)):
-        result = aquatic_update(0.0, 0.0, pond_exposure, threshold=1.0,
-                                survival_probability=0.0, draw=0.5)
+                             "application_reported": any(applied),
+                             "routes": "|".join(result.routes) or "none",
+                             "updated_burden": round(result.burden, 6), "effect": result.effect})
+    for label, pond_exposure in (("egg_or_larva_below_threshold", 0.2),
+                                 ("egg_or_larva_above_threshold", 2.0)):
+        result = aquatic_update([0.0], 0.0, pond_exposure, threshold=0.5,
+                                survival_probability=0.0, effect_draw=0.9)
         pathway_rows.append({"scenario": label, "stage": "egg_or_larva", "in_pond": True,
-                             "overspray_reported": False, "pathway": result.pathway,
-                             "updated_burden": result.burden, "effect": result.effect})
+                             "application_reported": False,
+                             "routes": "|".join(result.routes) or "none",
+                             "updated_burden": round(result.burden, 6), "effect": result.effect})
     write_csv(OUTPUT_DIR / "pesticide_pathways.csv",
-              ["scenario", "stage", "in_pond", "overspray_reported", "pathway",
+              ["scenario", "stage", "in_pond", "application_reported", "routes",
                "updated_burden", "effect"], pathway_rows)
 
     movement_rows = []

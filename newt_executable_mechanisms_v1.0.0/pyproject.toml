@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "newt-formal-model-mechanisms"
-version = "1.0.0"
+version = "1.0.1"
 description = "Executable mechanism demonstrations for the ALMaSS great crested newt Formal Model"
 requires-python = ">=3.10"
 

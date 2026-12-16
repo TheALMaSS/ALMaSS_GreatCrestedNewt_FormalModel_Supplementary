@@ -1,0 +1,45 @@
+Mechanism (symbol),Configuration key,Default,Unit or meaning,Source or basis,Status
+Egg development total (Ehatch),NEWT_EGG_DEVELTOTAL,900,effective degree-days,"D’Amen et al. (2007), calibrated for intended development time",requires retesting
+Egg development exponent,NEWT_EGG_DEVELDDPARAMETER,-0.534,stored negative exponent parameter,D’Amen et al. (2007),specified
+Juvenile maturation length (Lmat),NEWT_JUVENILE_DEVELSIZE,63.9,mm,Baker (1998),specified
+Juvenile daily length gain (gJ),NEWT_JUVENILEDAILYLENGTHGAIN,0.047827,mm per active day,Baker (1998): 21.9 mm over 458 days,specified
+Rainfall survival slope,NEWT_NAR_MORTALITYFACTOR,0.0016,annual survival loss per mm,Griffiths et al. (2010),specified
+Winter-temperature survival slope,NEWT_WT_MORTALITYFACTOR,0.10,annual survival loss per °C,Griffiths et al. (2010),specified
+Road mortality base (proad),NEWT_ROADMORTALITYPROB,0.05,per road cell,Hels and Buchwald (2001); 0.9/18,requires retesting
+Juvenile maximum daily steps (NJmax),NEWT_WALKSPEED,20,m per movement day,movement-distance calibration,requires retesting
+Adult maximum routine daily steps (NAmax),derived from NEWT_WALKSPEED,2,m per movement day,one-tenth juvenile maximum; Karlsson et al. (2007),requires retesting
+Adult migration maximum (Nmigmax),NEWT_ADULT_MIGRATIONSPEED,20,m per active migration day,original numerical behaviour; literature range,requires retesting
+Breeding season start (jb),NEWT_BREEDINGSEASONSTART,1 March,start inclusive,Griffiths et al. (2010); Langton et al. (2001),specified
+Breeding season end (je),NEWT_BREEDINGSEASONEND,1 June,end exclusive,Griffiths et al. (2010); Langton et al. (2001),specified
+Free-living lifespan (Amax),NEWT_ADULTLIFESPAN,5110,days after metamorphosis,Francillon-Vieillot et al. (1990),requires retesting
+Activity temperature (Hmin),NEWT_DORMANCYTEMP,22.5,five-day degree-day sum,Langton et al. (2001),specified
+Seasonal viable egg quota (Q),NEWT_EGGPRODUCTIONVOLUME,100,eggs per female,"Arntzen and Teunis (1993), halved for non-viability after Macgregor and Horner (1980)",specified
+Daily egg batch (b),NEWT_EGGDAILYPRODUCTIONVOLUME,5,eggs per active breeding day,Langton et al. (2001),specified
+Larval upper metamorphosis length (LU),NEWT_LARVA_DEVELTHRESHOLDUPPERSZ,42.3,mm,Baker (1998),specified
+Larval lower metamorphosis length (LL),NEWT_LARVA_DEVELTHRESHOLDLOWERSZ,42.3,mm,Baker (1998),specified
+Larval daily growth (gL),NEWT_LARVA_DAILYGROWTHINCREMENT,0.4916666667,mm per surviving day,(42.3-1.0)/84,specified
+Larval development time (nmax),NEWT_LARVA_DEVELTHRESHOLDTIME,84,days,Baker (1998),specified
+Movement humidity (hmin),NEWT_DORMANCYHUMIDITY,0.003125,ALMaSS humidity proxy,original model calibration,requires retesting
+Good-habitat dispersal probability (pgood),NEWT_GOODHABITATDISPPROB,0.25,per suitable day,calibrated against Jehle (2000) and Jehle and Arntzen (2000),requires retesting
+Poor-habitat dispersal probability (pother),NEWT_POORHABITATDISPPROB,1.0,per suitable day,original habitat-preference calibration,requires retesting
+Egg daily background mortality (megg),NEWT_EGG_MORTALITYCHANCE,0.048,probability per day,fitted to 75% egg mortality by four weeks [CHRIS: source],source confirmation needed
+Larval daily background mortality (mlarva),NEWT_LARVAL_MORTALITYCHANCE,0.015,probability per day,fitted with the egg rate to 5% background survival from egg to metamorphosis (Karlsson et al. 2007),requires retesting
+Larval food coefficient (c),NEWT_LARVALFOODPROPCONST,0.01,pond-food units per mm per day,corrected from age- to length-scaling,requires recalibration
+Pond food renewal rate (rF),POND_LARVALFOODFOODR,0.15,"per day, on the dimensionless food scaler",ALMaSS pond model; rF < 1 gives monotonic renewal,requires recalibration
+Pond food carrying capacity (KF),hard-coded monthly array,1,dimensionless food scaler,ALMaSS pond model; constant across months,specified
+Pond food biomass constant,POND_LARVALFOODBIOMASSCONST,215,pond-food units per m² at KF,original calibration to estimates of newt density,requires recalibration
+Maximum pond area for food,hard-coded,400,m²; larger ponds are treated as 400 m²,assumed maximum pond area used by newts,requires retesting
+Minimum pond food,hard-coded,0.01,proportion of KF,prevents complete depletion,specified
+Random pond quality,POND_RANDOMQUALITY,false,"if true, quality drawn from 𝒰(0,1) for each pond",scenario control,scenario input
+Movement step size,NEWT_WALKSSTEPSIZE,1,m,ALMaSS grid implementation,specified
+Initial adults per sex,NEWT_STARTNUMBER,1000,males and females separately; total initial population = 2N,initialisation setting; each male-female pair is placed at a randomly selected pond,scenario input
+Maximum freshwater area converted to pond,MAP_MAXPONDSIZE,5000,m²; freshwater polygons at or below the threshold become ponds; 0 disables conversion,landscape initialisation setting,scenario input
+Pesticide effect thresholds (τk),stage-specific NEWT_*_PPP_TOX_TRIGGER,9999.999,body-burden mass,inactive sentinel defaults; substance-specific inputs required; one threshold per stage whatever exposure route delivered the burden,scenario input
+Pesticide retention factors (rs),stage-specific NEWT_*_PPP_TOX_ELIMINATIONRATE,0.0,fraction retained daily,inactive generic defaults; compound- and stage-specific inputs required,scenario input
+Pesticide survival probabilities (pk),"stage-specific NEWT_*_PPP_TOX_SURVIVALPROBABILITY; juvenile keys use the prefix NEWT_JUV_",1.0,probability per above-threshold event,inactive generic defaults; compound- and stage-specific inputs required,scenario input
+Contact body surface,NEWT_JUVENILE_PPP_CONTACT_BODYSURFACE; NEWT_ADULT_PPP_CONTACT_BODYSURFACE,0.0,m2 in contact with treated surfaces,"no amphibian data; zero default switches the route off",requires parameterisation
+Contact absorption rate,NEWT_JUVENILE_PPP_CONTACT_ABSORPTIONRATE; NEWT_ADULT_PPP_CONTACT_ABSORPTIONRATE,0.0,fraction of contacted residue absorbed,"no amphibian data; zero default switches the route off",requires parameterisation
+Overspray body surface,NEWT_JUVENILE_PPP_OVERSPRAY_BODYSURFACE; NEWT_ADULT_PPP_OVERSPRAY_BODYSURFACE,0.0,m2 presented to direct overspray,"no amphibian data; zero default switches the route off",requires parameterisation
+Overspray chance,NEWT_JUVENILE_PPP_OVERSPRAY_CHANCE; NEWT_ADULT_PPP_OVERSPRAY_CHANCE,0.0,probability of being hit during an application,"no amphibian data; zero default switches the route off",requires parameterisation
+Overspray absorption rate,NEWT_JUVENILE_PPP_OVERSPRAY_ABSORPTIONRATE; NEWT_ADULT_PPP_OVERSPRAY_ABSORPTIONRATE,0.0,fraction of the oversprayed dose absorbed,"no amphibian data; zero default switches the route off",requires parameterisation
+Pesticide test switches,NEWT_TEST_PESTICIDE_EGG/LARVA/TERRESTRIAL,false,enable stage tests,scenario control,scenario input
